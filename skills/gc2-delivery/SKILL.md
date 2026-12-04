@@ -32,7 +32,7 @@ Schema and tables:
 
 Query and API:
 
-- `postSql`, `postSqlNoToken` (no token, anonymous, read only)
+- `postSql`, `postSqlNoToken` (no token, anonymous; reads `Write`/`None` layers, writes only `None` layers)
 - `postGraphQL`
 - `getRpc`, `postRpc`, `patchRpc`, `deleteRpc`
 - `postCall`, `postCallDry`, `getTypeScript`

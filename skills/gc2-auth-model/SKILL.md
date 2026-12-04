@@ -59,13 +59,13 @@ Newer backends (local GeoCloud2 `master` as of 2026-12-03, not deployed; SDK 0.3
 | Server settings (base layers, OIDC sign-in, client keys) | `getOptions` — `/api/v4/options` | `gc2-map-styling` |
 | Map view of a schema | `getMapPublic` — `/api/v4/map/database/{database}/schema/{schema}` | `gc2-map-styling` |
 | Layer metadata | `getMetaDataPublic` — `/api/v4/meta/database/{database}/{query}` | `gc2-privileges` |
-| SQL (read only) | `postSqlNoToken` — `/api/v4/sql/database/{database}` | below |
+| SQL (read; write on `None` layers) | `postSqlNoToken` — `/api/v4/sql/database/{database}` | below |
 | Features by key (read; write on `None` layers) | `*FeaturePublic` — `/api/v4/features/database/{database}/...` | `gc2-feature` |
 | Full-text search | `searchPublic`, `searchPostPublic` — `/api/v4/search/database/{database}/...` | `gc2-search` |
 | One public key/value entry | `getKeyvaluePublic` — `/api/v4/keyvalue/database/{database}/{key}` | `gc2-keyvalue` |
 | Published Vidi configuration | `getPublicConfiguration` | `gc2-configurations` |
 
-`postSqlNoToken` runs the statements anonymously: relations with authentication `Write` can be read and **nothing can be written** (`403` otherwise); unknown database → `404` `DATABASE_NOT_FOUND`. It **no longer runs as the database's default user** — what the default user has been granted is not open here, and no default user is needed (older backends answered `404` `NO_DEFAULT_USER_FOUND` without one). For default-user privileges use the guest token.
+`postSqlNoToken` runs the statements anonymously and follows each relation's authentication level, like the token-less Features route and anonymous WFS-T: `None` can be **read and written** (`INSERT`/`UPDATE`/`DELETE` answer `200`), `Write` can be read only, `Read/write` neither. A refusal is `403` with message `Forbidden` and no `errorCode`; unknown database → `404` `DATABASE_NOT_FOUND`. **It is not a read-only route**: a layer set to `None` is open to anonymous SQL writes from anyone who knows the database name, so only use `None` where that is intended and keep everything else on `Write` or `Read/write`. It **no longer runs as the database's default user** — what the default user has been granted is not open here, and no default user is needed (older backends answered `404` `NO_DEFAULT_USER_FOUND` without one). For default-user privileges use the guest token.
 
 ## Server and CLI
 

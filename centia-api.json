@@ -6980,7 +6980,7 @@
                 "tags": [
                     "Sql"
                 ],
-                "description": "Run SQL statements without a token. The statements run anonymously: relations open to all (authentication `Write`) can be read, and nothing can be written.",
+                "description": "Run SQL statements without a token. The statements run anonymously and follow the relation's authentication level: `None` can be read and written, `Write` can be read only, and `Read/write` needs credentials.",
                 "operationId": "postSqlNoToken",
                 "parameters": [
                     {
@@ -7013,7 +7013,7 @@
                         }
                     },
                     "403": {
-                        "description": "The statement reads a relation that needs credentials, or writes."
+                        "description": "The statement reads a relation with authentication `Read/write`, or writes to one that is not `None`."
                     },
                     "404": {
                         "description": "The database does not exist (DATABASE_NOT_FOUND)"
