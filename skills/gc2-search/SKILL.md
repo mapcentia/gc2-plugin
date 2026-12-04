@@ -9,7 +9,7 @@ Use this skill for the v4 Search API: each table or view can have an OpenSearch 
 
 ## Availability
 
-Typed MCP tools ship in `@mapcentia/gc2-mcp-server` **1.2.7+** (generated from `centia-api.json`); SDK support is `@mapcentia/gc2-sdk` **0.3.5+** (`Search` class). Whether the API is deployed on a given server — including production `api.gc2.io` — is not confirmed here: a `404` on `/api/v4/search/settings` means the server does not have it. Search index jobs and token-less search are newer: local GeoCloud2 `master` as of 2026-12-03, not deployed (the job worker's cron line needs a new image); MCP tools in `@mapcentia/gc2-mcp-server` 1.2.15+, SDK `@mapcentia/gc2-sdk` 0.3.15+.
+Typed MCP tools ship in `@mapcentia/gc2-mcp-server` **1.2.7+** (generated from `centia-api.json`); SDK support is `@mapcentia/gc2-sdk` **0.3.5+** (`Search` class). Whether the API is deployed on a given server — including production `api.gc2.io` — is not confirmed here: a `404` on `/api/v4/search/settings` means the server does not have it. Search index jobs and token-less search are newer: local GeoCloud2 `master` as of 2026-12-03, not deployed (the job worker's cron line needs a new image); MCP tools in `@mapcentia/gc2-mcp-server` 1.2.16+, SDK `@mapcentia/gc2-sdk` 0.3.15+.
 
 ## Endpoints
 

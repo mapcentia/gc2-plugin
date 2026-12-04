@@ -9,7 +9,7 @@ Use this skill for the v4 View API: create views and materialized views from a `
 
 ## Availability
 
-Local GeoCloud2 `master` as of 2026-12-04 (commit `7c2c1b83`), not pushed and not deployed. MCP tools ship in `@mapcentia/gc2-mcp-server` 1.2.15+. A server without this build answers `404` on the routes. Refresh jobs are run by a cron worker on the server.
+Local GeoCloud2 `master` as of 2026-12-04 (commit `7c2c1b83`), not pushed and not deployed. MCP tools ship in `@mapcentia/gc2-mcp-server` 1.2.16+. A server without this build answers `404` on the routes. Refresh jobs are run by a cron worker on the server.
 
 **Database owner only**: every route answers `403` `SUPER_USER_ONLY` to a sub-user.
 
