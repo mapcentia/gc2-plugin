@@ -44,7 +44,7 @@ No PUT/upsert. No collection GET — reading a whole table is a SQL API or WFS j
 - Geofence rules for everyone (`*`) and versioning filters apply. A layer with a workflow cannot be written without a token.
 - `Location` on `201`/`303` points back at this route. Unknown table → `404` `TABLE_NOT_FOUND`; unknown database → `404` `DATABASE_NOT_FOUND`.
 - `postFeaturePublic`, `patchFeaturePublic` and `deleteFeaturePublic` change data anyone can reach: `deleteFeaturePublic` falls under the destructive-operations confirmation policy in `gc2-rules` like `deleteFeature`.
-- Availability: local GeoCloud2 `master` as of 2026-12-03, not deployed; MCP tools in `@mapcentia/gc2-mcp-server` after 1.2.14.
+- Availability: local GeoCloud2 `master` as of 2026-12-03, not deployed; MCP tools in `@mapcentia/gc2-mcp-server` 1.2.15+.
 
 ## Body and write rules
 

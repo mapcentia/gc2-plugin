@@ -34,7 +34,7 @@ Entry shape: `{id: int, key, value: <decoded JSON>, owner: string|null, public: 
 
 ## Reading without a token (`getKeyvaluePublic`)
 
-`GET /api/v4/keyvalue/database/{database}/{key}` answers in the shape of the token route, for keys with `public: true` (and legacy keys without an owner). A private key is `404` `KEY_NOT_FOUND`, exactly like a missing one. **Keys cannot be listed without a token** and nothing can be written. A token sent along is not looked at, so the MCP tool shows what an anonymous caller gets. Use it for app settings a public page reads before sign-in: create the key with `public: true` (`postKeyvalue`/`patchKeyvalue`). Local GeoCloud2 `master` as of 2026-12-03, not deployed; MCP tool after `@mapcentia/gc2-mcp-server` 1.2.14, SDK 0.3.15+.
+`GET /api/v4/keyvalue/database/{database}/{key}` answers in the shape of the token route, for keys with `public: true` (and legacy keys without an owner). A private key is `404` `KEY_NOT_FOUND`, exactly like a missing one. **Keys cannot be listed without a token** and nothing can be written. A token sent along is not looked at, so the MCP tool shows what an anonymous caller gets. Use it for app settings a public page reads before sign-in: create the key with `public: true` (`postKeyvalue`/`patchKeyvalue`). Local GeoCloud2 `master` as of 2026-12-03, not deployed; MCP tool in `@mapcentia/gc2-mcp-server` 1.2.15+, SDK 0.3.15+.
 
 ## `paths` projection (GET single key only)
 
