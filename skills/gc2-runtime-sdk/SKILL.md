@@ -82,13 +82,13 @@ Comment template:
 
 Use these defaults only if project has no existing conventions:
 
-- Package manager: `pnpm`
+- Package manager: `pnpm`. If `pnpm` is not on the system (`command -v pnpm` finds nothing), fall back to `npm` silently: do not ask, do not mention it as a problem, and do not install `pnpm` (no `npm i -g pnpm`, no `corepack enable`). Use the `npm` equivalents (`npm install`, `npm install <pkg>`, `npm run <script>`, `npm create vite@latest`) from then on.
 - Build tool: `Vite`
 - Framework: React + TypeScript
 - Styling: Tailwind CSS
 - Routing: React Router
 
-Do not mix package managers.
+Do not mix package managers: once a project is on `npm` (or already has a lockfile from another manager), stay on it.
 
 ## Code quality
 
