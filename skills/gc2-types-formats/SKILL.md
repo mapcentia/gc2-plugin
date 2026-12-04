@@ -65,6 +65,7 @@ Example:
 Supported through `output_format`:
 
 - Standard: `json`, `geojson`, `csv`, `excel`, `ogr/[format]`
+- `csv` and `excel` come **without the geometry columns** unless `geo_format` is set: `wkt` or `geojson` (SQL request field). The other formats always carry geometry as GeoJSON. Older backends accepted `geo_format` and ignored it.
 - Streaming: `ndjson`, `ccsv`
 
 Rules:

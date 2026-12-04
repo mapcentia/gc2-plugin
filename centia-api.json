@@ -951,7 +951,7 @@
                     "Events"
                 ],
                 "description": "Install event trigger.",
-                "operationId": "postEvents",
+                "operationId": "patchEvents",
                 "parameters": [
                     {
                         "name": "schema",
@@ -968,6 +968,17 @@
                         "example": "my_table"
                     }
                 ],
+                "requestBody": {
+                    "description": "Set event trigger on or off.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Event"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Ok",
@@ -1250,6 +1261,302 @@
                 }
             }
         },
+        "/api/v4/features/database/{database}/schemas/{schema}/tables/{table}/{feature}": {
+            "get": {
+                "tags": [
+                    "Feature"
+                ],
+                "summary": "Get features without a token",
+                "description": "Get one or more features as GeoJSON by primary key, without a token. The layer must be readable by anyone (authentication `Write` or `None`). Geofence rules for everyone (`*`) and versioning filters apply.",
+                "operationId": "getFeaturePublic",
+                "parameters": [
+                    {
+                        "name": "database",
+                        "in": "path",
+                        "description": "Database name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mydb"
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    },
+                    {
+                        "name": "table",
+                        "in": "path",
+                        "description": "Table name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_table"
+                    },
+                    {
+                        "name": "feature",
+                        "in": "path",
+                        "description": "Primary key value, or a comma-separated list of values (e.g. 1,2,3)",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "1,2"
+                    },
+                    {
+                        "name": "srs",
+                        "in": "query",
+                        "description": "Output EPSG code (SRID) of the GeoJSON geometry. Defaults to 4326.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 4326
+                        },
+                        "example": 25832
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A GeoJSON Feature for a single match, or a FeatureCollection for several"
+                    },
+                    "403": {
+                        "description": "The layer needs credentials for this (AUTHENTICATION_REQUIRED): reading a layer with authentication `Read/write`, or writing a layer with `Write` or `Read/write`."
+                    },
+                    "404": {
+                        "description": "No features found, or the table or database does not exist"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Feature"
+                ],
+                "summary": "Delete features without a token",
+                "description": "Delete one or more features by primary key without a token. Pass a single key or a comma-separated list (e.g. 1,2,3). The layer must be writable by anyone (authentication `None`).",
+                "operationId": "deleteFeaturePublic",
+                "parameters": [
+                    {
+                        "name": "database",
+                        "in": "path",
+                        "description": "Database name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mydb"
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    },
+                    {
+                        "name": "table",
+                        "in": "path",
+                        "description": "Table name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_table"
+                    },
+                    {
+                        "name": "feature",
+                        "in": "path",
+                        "description": "Primary key value, or a comma-separated list of values (e.g. 1,2,3)",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "1,2"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted"
+                    },
+                    "403": {
+                        "description": "The layer needs credentials for this (AUTHENTICATION_REQUIRED): reading a layer with authentication `Read/write`, or writing a layer with `Write` or `Read/write`. Or the layer is not editable (LAYER_NOT_EDITABLE)."
+                    },
+                    "404": {
+                        "description": "No features found"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Feature"
+                ],
+                "summary": "Update features without a token",
+                "description": "Update features from a GeoJSON Feature or FeatureCollection without a token. Each feature must carry its primary-key value in properties, unless a single key is in the path. The layer must be writable by anyone (authentication `None`).",
+                "operationId": "patchFeaturePublic",
+                "parameters": [
+                    {
+                        "name": "database",
+                        "in": "path",
+                        "description": "Database name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mydb"
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    },
+                    {
+                        "name": "table",
+                        "in": "path",
+                        "description": "Table name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_table"
+                    },
+                    {
+                        "name": "feature",
+                        "in": "path",
+                        "description": "Primary key value. Optional — when omitted, each feature must carry its key in properties.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "1"
+                    },
+                    {
+                        "name": "srs",
+                        "in": "query",
+                        "description": "EPSG code (SRID) of the incoming GeoJSON geometry. Defaults to 4326.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 4326
+                        },
+                        "example": 25832
+                    }
+                ],
+                "requestBody": {
+                    "description": "GeoJSON Feature or FeatureCollection.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Feature"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "303": {
+                        "description": "Updated. Location header points at the feature(s) on this route."
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "403": {
+                        "description": "The layer needs credentials for this (AUTHENTICATION_REQUIRED): reading a layer with authentication `Read/write`, or writing a layer with `Write` or `Read/write`. Or the layer is not editable (LAYER_NOT_EDITABLE)."
+                    },
+                    "404": {
+                        "description": "Feature not found"
+                    }
+                }
+            }
+        },
+        "/api/v4/features/database/{database}/schemas/{schema}/tables/{table}": {
+            "post": {
+                "tags": [
+                    "Feature"
+                ],
+                "summary": "Insert features without a token",
+                "description": "Insert features from a GeoJSON Feature or FeatureCollection without a token. The layer must be writable by anyone (authentication `None`).",
+                "operationId": "postFeaturePublic",
+                "parameters": [
+                    {
+                        "name": "database",
+                        "in": "path",
+                        "description": "Database name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mydb"
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    },
+                    {
+                        "name": "table",
+                        "in": "path",
+                        "description": "Table name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_table"
+                    },
+                    {
+                        "name": "srs",
+                        "in": "query",
+                        "description": "EPSG code (SRID) of the incoming GeoJSON geometry. Defaults to 4326.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 4326
+                        },
+                        "example": 25832
+                    }
+                ],
+                "requestBody": {
+                    "description": "GeoJSON Feature or FeatureCollection.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Feature"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created. Location header points at the new feature(s) on this route."
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "403": {
+                        "description": "The layer needs credentials for this (AUTHENTICATION_REQUIRED): reading a layer with authentication `Read/write`, or writing a layer with `Write` or `Read/write`. Or the layer is not editable (LAYER_NOT_EDITABLE)."
+                    }
+                }
+            }
+        },
         "/api/v4/file/upload": {
             "post": {
                 "tags": [
@@ -1285,7 +1592,7 @@
                 "tags": [
                     "File"
                 ],
-                "description": "Import a staged file into a target schema/table. Supports dry-run, append, SRS, and more.",
+                "description": "Import a staged file into a target schema/table. Supports dry-run, append, SRS, and more. A layer the import creates gets one class, so it draws in WMS straight away: points a circle of size 10, polygons a fill and an outline, lines a width of 1, each in a random colour. Appending to an existing table changes no styling.",
                 "operationId": "postFileProcess",
                 "requestBody": {
                     "description": "Import options and target information.",
@@ -2029,6 +2336,16 @@
                             "type": "string"
                         },
                         "example": "user.name,active"
+                    },
+                    {
+                        "name": "prefix",
+                        "in": "query",
+                        "description": "When listing: only keys that start with this text, e.g. 'state_snapshot_'. Plain text, not a pattern.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "state_snapshot_"
                     }
                 ],
                 "responses": {
@@ -2143,6 +2460,56 @@
                     },
                     "404": {
                         "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/api/v4/keyvalue/database/{database}/{key}": {
+            "get": {
+                "tags": [
+                    "Keyvalue"
+                ],
+                "summary": "Get a public key without a token",
+                "description": "Get a public key without a token, in the same shape as the token route. A key that is not public answers 404, as one that does not exist. Keys cannot be listed without a token.",
+                "operationId": "getKeyvaluePublic",
+                "parameters": [
+                    {
+                        "name": "database",
+                        "in": "path",
+                        "description": "Database name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mydb"
+                    },
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "description": "Key to fetch",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_key"
+                    },
+                    {
+                        "name": "paths",
+                        "in": "query",
+                        "description": "Project only the named JSON sub-trees of the value. Comma-separated paths, each a dot-separated segment sequence, e.g. 'user.name,active'. The result value is keyed by each path string.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "user.name,active"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok"
+                    },
+                    "404": {
+                        "description": "The key does not exist or is not public (KEY_NOT_FOUND), or the database does not exist (DATABASE_NOT_FOUND)"
                     }
                 }
             }
@@ -2789,7 +3156,7 @@
                 "tags": [
                     "Map"
                 ],
-                "description": "Get the map view configuration (center, zoom, extent) for a schema.",
+                "description": "Get the map view configuration (center, zoom, extent and the restricted extent and zoom) for a schema.",
                 "operationId": "getMap",
                 "parameters": [
                     {
@@ -2841,7 +3208,7 @@
                     }
                 ],
                 "requestBody": {
-                    "description": "Map view configuration. Any subset of center, zoom and extent.",
+                    "description": "Map view configuration. Any subset of center, zoom, extent, extent_restrict and zoom_restrict.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2857,6 +3224,56 @@
                     },
                     "400": {
                         "description": "Bad request"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/api/v4/map/database/{database}/schema/{schema}": {
+            "get": {
+                "tags": [
+                    "Map"
+                ],
+                "summary": "Get the map view configuration without token",
+                "description": "Get the map view configuration (center, zoom, extent) for a schema without a token.",
+                "operationId": "getMapPublic",
+                "parameters": [
+                    {
+                        "name": "database",
+                        "in": "path",
+                        "description": "Database name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mydb"
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Map"
+                                }
+                            }
+                        }
                     },
                     "403": {
                         "description": "Not authorized"
@@ -3987,6 +4404,28 @@
                 }
             }
         },
+        "/api/v4/options": {
+            "get": {
+                "tags": [
+                    "Options"
+                ],
+                "summary": "Get server settings for map clients",
+                "description": "Get the server settings a map client needs before anyone has signed in: base layers, attribution, tile sub-domains, OpenID Connect sign-in and the third-party keys the browser uses. No token is needed. A browser may reuse the answer for 5 minutes (`Cache-Control: private, max-age=300`). Replaces the script `/api/v1/baselayerjs`.",
+                "operationId": "getOptions",
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Options"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v4/ows/schema/{schema}/database/{database}": {
             "get": {
                 "tags": [
@@ -5065,6 +5504,194 @@
                 }
             }
         },
+        "/api/v4/schemas/{schema}/views/{view}": {
+            "get": {
+                "tags": [
+                    "View"
+                ],
+                "description": "A view or materialized view of the schema (object), several by comma separated names (array), or all of them when no name is given (array, by name).",
+                "operationId": "getView",
+                "parameters": [
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    },
+                    {
+                        "name": "view",
+                        "in": "path",
+                        "description": "One view name, or several comma separated. A single name answers an object, a list an array.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_view"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok. An object for a single name, an array otherwise.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SchemaView"
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SchemaView"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Caller is not the database owner (SUPER_USER_ONLY)"
+                    },
+                    "404": {
+                        "description": "The schema does not exist, or a name is not a view or materialized view in it (VIEW_NOT_FOUND)"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "View"
+                ],
+                "description": "Replace the definition of a plain view (CREATE OR REPLACE VIEW). PostgreSQL only allows a replacement that keeps the existing columns. The definition of a materialized view cannot be replaced: drop it through the Table API and create it again. Rename, comments and privileges are changed through the Table API.",
+                "operationId": "patchView",
+                "parameters": [
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    },
+                    {
+                        "name": "view",
+                        "in": "path",
+                        "description": "View name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_view"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SchemaViewDefinition"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "303": {
+                        "description": "Replaced",
+                        "headers": {
+                            "Location": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed body (INPUT_VALIDATION_ERROR), or PostgreSQL rejected the definition (INVALID_DEFINITION, with its message)"
+                    },
+                    "403": {
+                        "description": "Caller is not the database owner (SUPER_USER_ONLY)"
+                    },
+                    "404": {
+                        "description": "Not a view in the schema (VIEW_NOT_FOUND)"
+                    },
+                    "409": {
+                        "description": "A materialized view (MATERIALIZED_VIEW_NOT_REPLACEABLE)"
+                    }
+                }
+            }
+        },
+        "/api/v4/schemas/{schema}/views": {
+            "post": {
+                "tags": [
+                    "View"
+                ],
+                "description": "Create a view or a materialized view from a SELECT: one (object) or several (array of objects). Several are created in the order given and in one transaction, so a later one may select from an earlier one and one failure creates none. A materialized view is created without data: it cannot be read until a refresh job (POST /api/v4/views/refreshes) has run.",
+                "operationId": "postView",
+                "parameters": [
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/SchemaView"
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/SchemaView"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "headers": {
+                            "Location": {
+                                "description": "The created view(s): /api/v4/schemas/{schema}/views/<name[,name…]>",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed body (INPUT_VALIDATION_ERROR), a name that is not an identifier (INVALID_NAME), or PostgreSQL rejected the definition (INVALID_DEFINITION, with its message)"
+                    },
+                    "403": {
+                        "description": "Caller is not the database owner (SUPER_USER_ONLY)"
+                    },
+                    "404": {
+                        "description": "The schema does not exist"
+                    },
+                    "409": {
+                        "description": "A relation of that name exists in the schema (RELATION_EXISTS)"
+                    }
+                }
+            }
+        },
         "/api/v4/schemas/{schema}/tables/{table}/search": {
             "get": {
                 "tags": [
@@ -5197,7 +5824,7 @@
                 "tags": [
                     "Search"
                 ],
-                "description": "(Re)build the OpenSearch index from the table/view: drops any existing index, creates it with the database's analysis settings (see /api/v4/search/settings) and a mapping derived from the columns, with per-column overrides (type, analyzer, search_analyzer, ...) taken from the relation's 'elasticsearch' metadata (PATCH /api/v4/meta), bulk indexes all rows and refreshes the index so it is searchable immediately. The relation must have a primary key. No request body. Database owner only.",
+                "description": "(Re)build the OpenSearch index from the table/view: drops any existing index, creates it with the database's analysis settings (see /api/v4/search/settings) and a mapping derived from the columns, with per-column overrides (type, analyzer, search_analyzer, ...) taken from the relation's 'elasticsearch' metadata (PATCH /api/v4/meta), bulk indexes all rows and refreshes the index so it is searchable immediately. A large relation takes minutes; the build runs to the end even if the client stops waiting. A build that fails leaves no index. For a large relation queue a job with POST /api/v4/search/jobs instead: it builds beside the live index and searches keep answering meanwhile. The relation must have a primary key. No request body. Database owner only.",
                 "operationId": "buildSearchIndex",
                 "parameters": [
                     {
@@ -5240,6 +5867,9 @@
                     },
                     "404": {
                         "description": "Relation not found"
+                    },
+                    "409": {
+                        "description": "A search index job for the relation is queued or running (JOB_ACTIVE)"
                     }
                 }
             },
@@ -5348,6 +5978,433 @@
                     },
                     "404": {
                         "description": "Relation or index not found (INDEX_DROP_ERROR)"
+                    }
+                }
+            }
+        },
+        "/api/v4/search/jobs": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "description": "The search index jobs of the database, newest first.",
+                "operationId": "getSearchJobs",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Keep only jobs in this status.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "running",
+                                "succeeded",
+                                "failed",
+                                "cancelled"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "query",
+                        "description": "Keep only jobs for relations in this schema.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "table",
+                        "in": "query",
+                        "description": "Keep only jobs for relations with this name.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SearchJob"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Search"
+                ],
+                "description": "Queue a build of a relation's search index: one job (object) or several (array of objects). Asynchronous: answers 202 and a worker builds the index beside the live one, then switches over, so searches are answered by the old index until the new one is complete. Use this for large relations; PUT /api/v4/schemas/{schema}/tables/{table}/search builds inside the request. Every relation in the list is checked before any job is queued. Database owner only.",
+                "operationId": "postSearchJob",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/SearchJobRequest"
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/SearchJobRequest"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Queued; poll _links.self. An object for a single request, an array for an array request.",
+                        "headers": {
+                            "Location": {
+                                "description": "The created job(s): /api/v4/search/jobs/<uuid[,uuid…]>",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SearchJob"
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SearchJob"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed body (INVALID_REQUEST), or the relation has no primary key (INDEX_BUILD_ERROR)"
+                    },
+                    "403": {
+                        "description": "Caller is not the database owner (SUPER_USER_ONLY)"
+                    },
+                    "404": {
+                        "description": "The relation does not exist (TABLE_NOT_FOUND)"
+                    },
+                    "409": {
+                        "description": "The relation already has a queued or running job (JOB_ACTIVE)"
+                    }
+                }
+            }
+        },
+        "/api/v4/search/jobs/{uuid}": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "description": "One search index job (object), or several by comma separated uuids (array).",
+                "operationId": "getSearchJob",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "description": "One uuid, or several comma separated. A single uuid answers an object, a list answers an array.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok. An object for a single uuid, an array for a comma separated list.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SearchJob"
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SearchJob"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "A uuid is malformed (INVALID_REQUEST)"
+                    },
+                    "404": {
+                        "description": "Not found (JOB_NOT_FOUND)"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Search"
+                ],
+                "description": "Cancel a search index job. 204 when it was still queued (cancelled outright) or already finished, 202 when it is running and the worker has to stop it. A cancelled job leaves the search index as it was. Comma separated uuids allowed; every uuid is checked before anything is written.",
+                "operationId": "deleteSearchJob",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "At least one job was running; its worker will finish the cancel.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Stopping"
+                                        },
+                                        "uuid": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "_links": {
+                                            "properties": {
+                                                "self": {
+                                                    "type": "string",
+                                                    "example": "/api/v4/search/jobs/c4a3797e-ec6b-4dac-9474-ada9083620f3"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "204": {
+                        "description": "Cancelled or already finished"
+                    },
+                    "400": {
+                        "description": "A uuid is malformed (INVALID_REQUEST)"
+                    },
+                    "404": {
+                        "description": "Not found (JOB_NOT_FOUND)"
+                    }
+                }
+            }
+        },
+        "/api/v4/search/database/{database}/schemas/{schema}/tables/{table}": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Search without a token",
+                "description": "Search the relation's OpenSearch index without a token. The query string is passed to OpenSearch _search (URI search) unaltered; a JSON body, if sent, takes precedence. The relation must be readable by anyone (authentication `Write` or `None`).",
+                "operationId": "searchPublic",
+                "parameters": [
+                    {
+                        "name": "database",
+                        "in": "path",
+                        "description": "Database name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mydb"
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    },
+                    {
+                        "name": "table",
+                        "in": "path",
+                        "description": "Table or view name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_table"
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Lucene query string. Attribute fields are addressed as 'properties.<column>'.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "properties.name:Findme"
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "description": "Max number of hits to return.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        },
+                        "example": 20
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Offset of the first hit (paging).",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        },
+                        "example": 0
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Comma-separated '<field>:<asc|desc>' pairs.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "properties.name.keyword:asc"
+                    },
+                    {
+                        "name": "_source",
+                        "in": "query",
+                        "description": "Comma-separated list of _source fields to return, or false to omit _source.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "properties.name"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OpenSearch response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query (SEARCH_ERROR)"
+                    },
+                    "403": {
+                        "description": "The relation needs credentials to be read (AUTHENTICATION_REQUIRED), or a geofence deny/limit rule for everyone applies (GEOFENCE_RULES_APPLY)"
+                    },
+                    "404": {
+                        "description": "The relation or database does not exist, or no search index has been built for the relation (INDEX_NOT_FOUND)"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Search with a query body without a token",
+                "description": "Search the relation's OpenSearch index with a query DSL body, without a token. The body is passed to OpenSearch _search unaltered. The relation must be readable by anyone (authentication `Write` or `None`).",
+                "operationId": "searchPostPublic",
+                "parameters": [
+                    {
+                        "name": "database",
+                        "in": "path",
+                        "description": "Database name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mydb"
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "description": "Schema name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_schema"
+                    },
+                    {
+                        "name": "table",
+                        "in": "path",
+                        "description": "Table or view name",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "my_table"
+                    }
+                ],
+                "requestBody": {
+                    "description": "OpenSearch query DSL.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SearchQuery"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OpenSearch response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query (SEARCH_ERROR)"
+                    },
+                    "403": {
+                        "description": "The relation needs credentials to be read (AUTHENTICATION_REQUIRED), or a geofence deny/limit rule for everyone applies (GEOFENCE_RULES_APPLY)"
+                    },
+                    "404": {
+                        "description": "The relation or database does not exist, or no search index has been built for the relation (INDEX_NOT_FOUND)"
                     }
                 }
             }
@@ -5923,7 +6980,7 @@
                 "tags": [
                     "Sql"
                 ],
-                "description": "Run SQL statements without a token.",
+                "description": "Run SQL statements without a token. The statements run anonymously: relations open to all (authentication `Write`) can be read, and nothing can be written.",
                 "operationId": "postSqlNoToken",
                 "parameters": [
                     {
@@ -5954,6 +7011,12 @@
                         "content": {
                             "application/json": {}
                         }
+                    },
+                    "403": {
+                        "description": "The statement reads a relation that needs credentials, or writes."
+                    },
+                    "404": {
+                        "description": "The database does not exist (DATABASE_NOT_FOUND)"
                     },
                     "500": {
                         "description": "Internal error. Most likely an SQL error."
@@ -7039,23 +8102,44 @@
                 }
             }
         },
-        "/api/v4/schemas/{schema}/views/{view}": {
+        "/api/v4/views/refreshes": {
             "get": {
                 "tags": [
                     "View"
                 ],
-                "description": "Get stored star view definitions for a schema.",
-                "operationId": "getViews",
+                "description": "Refresh jobs of the database, newest first. Finished jobs are kept for 30 days by default.",
+                "operationId": "getViewRefreshes",
                 "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "running",
+                                "succeeded",
+                                "failed",
+                                "cancelled"
+                            ]
+                        }
+                    },
                     {
                         "name": "schema",
                         "in": "query",
-                        "description": "Schema name to read stored views for.",
-                        "required": true,
+                        "required": false,
                         "schema": {
                             "type": "string"
-                        },
-                        "example": "my_schema"
+                        }
+                    },
+                    {
+                        "name": "view",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 ],
                 "responses": {
@@ -7066,14 +8150,172 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/View"
+                                        "$ref": "#/components/schemas/ViewRefresh"
                                     }
                                 }
                             }
                         }
                     },
                     "400": {
-                        "description": "Bad request"
+                        "description": "A filter that is not a single value, or an unknown status (INVALID_REQUEST)"
+                    },
+                    "403": {
+                        "description": "Caller is not the database owner (SUPER_USER_ONLY)"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "View"
+                ],
+                "description": "Queue a refresh of a materialized view: one (object) or several (array of objects). The refresh runs in the background; follow it with GET on the Location. One refresh per view can be queued or running at a time. A list is queued as a whole or not at all.",
+                "operationId": "postViewRefresh",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ViewRefreshRequest"
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/ViewRefreshRequest"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Queued. An object for one job, an array for several.",
+                        "headers": {
+                            "Location": {
+                                "description": "The queued job(s): /api/v4/views/refreshes/<uuid[,uuid…]>",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ViewRefresh"
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ViewRefresh"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed body (INPUT_VALIDATION_ERROR, INVALID_REQUEST), or the relation is not a materialized view (NOT_MATERIALIZED)"
+                    },
+                    "403": {
+                        "description": "Caller is not the database owner (SUPER_USER_ONLY)"
+                    },
+                    "404": {
+                        "description": "No such relation (VIEW_NOT_FOUND)"
+                    },
+                    "409": {
+                        "description": "The view already has a queued or running refresh (JOB_ACTIVE)"
+                    }
+                }
+            }
+        },
+        "/api/v4/views/refreshes/{uuid}": {
+            "get": {
+                "tags": [
+                    "View"
+                ],
+                "description": "A refresh job (object), or several by comma separated uuids (array).",
+                "operationId": "getViewRefresh",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "description": "One uuid, or several comma separated. A single uuid answers an object, a list answers an array.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ViewRefresh"
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ViewRefresh"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Not a uuid (INVALID_REQUEST)"
+                    },
+                    "403": {
+                        "description": "Caller is not the database owner (SUPER_USER_ONLY)"
+                    },
+                    "404": {
+                        "description": "No such job (JOB_NOT_FOUND)"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "View"
+                ],
+                "description": "Cancel a refresh job, or several by comma separated uuids. A pending job is cancelled at once. A running refresh is stopped by its run within seconds, and the view keeps the data it had. A finished job is left as it is. The job row is kept.",
+                "operationId": "deleteViewRefresh",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "description": "One uuid, or several comma separated.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "A running refresh is being stopped; GET the job to see it end as cancelled"
+                    },
+                    "204": {
+                        "description": "Cancelled, or already finished"
+                    },
+                    "400": {
+                        "description": "Not a uuid, or none given (INVALID_REQUEST)"
+                    },
+                    "403": {
+                        "description": "Caller is not the database owner (SUPER_USER_ONLY)"
+                    },
+                    "404": {
+                        "description": "No such job (JOB_NOT_FOUND); nothing is cancelled"
                     }
                 }
             }
@@ -8935,7 +10177,7 @@
                 "type": "object"
             },
             "Map": {
-                "description": "Per-schema map view configuration (initial center, zoom and extent).",
+                "description": "Per-schema map view configuration: initial center, zoom and extent, and the restricted extent and zoom a client keeps the map within.",
                 "properties": {
                     "center": {
                         "title": "Center",
@@ -8977,6 +10219,32 @@
                             15.5,
                             57.5
                         ]
+                    },
+                    "extent_restrict": {
+                        "title": "Restricted extent",
+                        "description": "The area a client should keep the map within, as [minx, miny, maxx, maxy] in EPSG:4326, or null for no restriction. A client typically uses it as the map's max bounds, so the user cannot pan outside it.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "number"
+                        },
+                        "example": [
+                            8,
+                            54.5,
+                            15.5,
+                            57.5
+                        ]
+                    },
+                    "zoom_restrict": {
+                        "title": "Restricted zoom",
+                        "description": "The zoom level that goes with `extent_restrict`: the lowest zoom a client should allow, or null for no restriction.",
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "example": 6
                     }
                 },
                 "type": "object"
@@ -9017,6 +10285,129 @@
                                     "description": "Free-form key/value metadata.",
                                     "type": "object"
                                 },
+                                "authentication": {
+                                    "description": "Who may access the relation's data through the public services (OWS, WFS, OGC API, SQL, tiles). `Write`: anyone reads, writing needs credentials. `Read/write`: reading and writing need credentials. `None`: anyone reads and writes. Returned with a token; set by the database owner. The read-only `_authentication` carries the same value on all routes.",
+                                    "type": "string",
+                                    "enum": [
+                                        "Write",
+                                        "Read/write",
+                                        "None"
+                                    ],
+                                    "example": "Write"
+                                },
+                                "enable_ows": {
+                                    "description": "Whether the relation is served as a layer through OWS (WMS/WFS). Returned with a token; set by the database owner.",
+                                    "type": "boolean",
+                                    "example": true
+                                },
+                                "editable": {
+                                    "description": "Whether features may be edited through WFS-T and the Feature API. Returned with a token; set by the database owner.",
+                                    "type": "boolean",
+                                    "example": true
+                                },
+                                "base_layer": {
+                                    "description": "Marks the layer as a base layer for clients. Returned on all routes; set by the database owner.",
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "tile_cache": {
+                                    "description": "Legacy flag: clients fetch the layer through the tile cache. Returned with a token; set by the database owner.",
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "not_queryable": {
+                                    "description": "Excludes the layer from feature info (click) queries in clients. Returned on all routes; set by the database owner.",
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "skip_conflict": {
+                                    "description": "Leaves the layer out of conflict searches. Returned on all routes; set by the database owner.",
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "enable_sql_filter": {
+                                    "description": "Lets clients filter the layer with SQL. Returned with a token; set by the database owner.",
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "note": {
+                                    "description": "Internal note about the relation. Returned with a token; set by the database owner. null or an empty string clears it, as for the other text settings.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "Updated nightly from the municipality"
+                                },
+                                "meta_url": {
+                                    "description": "Link to external metadata about the relation. Returned on all routes; set by the database owner.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "https://example.com/metadata/roads"
+                                },
+                                "legend_url": {
+                                    "description": "URL of a picture to use as the layer's legend instead of one drawn from its classes. Returned on all routes; set by the database owner.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "https://example.com/legends/roads.png"
+                                },
+                                "feature_id": {
+                                    "description": "Column to use as the feature id in WFS instead of the primary key. Returned with a token; set by the database owner.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "gid"
+                                },
+                                "_qgis": {
+                                    "description": "Read only: whether QGIS Server draws the layer (from a QML or a QGIS project) instead of MapServer. On all routes, so a client can tell without `wms_source`.",
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "_children": {
+                                    "description": "Read only: whether the layer has children.",
+                                    "type": "array",
+                                    "example": []
+                                },
+                                "_versioning": {
+                                    "description": "Read only: whether the layer has versioning.",
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "wms_source": {
+                                    "description": "URL of an external WMS (or a QGIS Server project) that draws the layer instead of MapServer with the layer's classes. Returned to and set by the database owner only. A layer's own QML is switched with `use_qml` on the layer resource, which manages this value.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "https://wms.example.com/ows?layers=roads&format=image/png"
+                                },
+                                "wms_client_epsgs": {
+                                    "description": "Space separated EPSG codes the external WMS in `wms_source` is offered in. Owner only.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "EPSG:4326 EPSG:25832"
+                                },
+                                "bitmap_source": {
+                                    "description": "Path or connection of a raster source for the layer. Owner only.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "trigger_table": {
+                                    "description": "Relation whose changes should clear the tile cache of this layer. Owner only.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "my_schema.roads_raw"
+                                },
                                 "fields": {
                                     "description": "Per-column metadata.",
                                     "type": "object",
@@ -9044,6 +10435,81 @@
                                                         "type": "array"
                                                     }
                                                 ]
+                                            },
+                                            "desc": {
+                                                "description": "Description of the column.",
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "mouseover": {
+                                                "description": "Show the column in mouse-over (hover) info.",
+                                                "type": "boolean"
+                                            },
+                                            "searchable": {
+                                                "description": "Include the column in free-text search in clients.",
+                                                "type": "boolean"
+                                            },
+                                            "filter": {
+                                                "description": "Disable filtering on the column in clients (true = not filterable).",
+                                                "type": "boolean"
+                                            },
+                                            "not_exportable": {
+                                                "description": "Leave the column out of exports/downloads.",
+                                                "type": "boolean"
+                                            },
+                                            "autocomplete": {
+                                                "description": "Offer autocomplete on the column when editing or filtering.",
+                                                "type": "boolean"
+                                            },
+                                            "conflict": {
+                                                "description": "Show the column in conflict search results.",
+                                                "type": "boolean"
+                                            },
+                                            "link": {
+                                                "description": "Present the value as a link (see link_prefix, link_suffix).",
+                                                "type": "boolean"
+                                            },
+                                            "ignore": {
+                                                "description": "Hide the column from clients. An ignored column is left out of the public route and of legacy metadata, but stays listed here so it can be switched back.",
+                                                "type": "boolean"
+                                            },
+                                            "image": {
+                                                "description": "Present the value as an image.",
+                                                "type": "boolean"
+                                            },
+                                            "content": {
+                                                "description": "How clients present the value, for example `plain`, `image` or `video`.",
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "example": "plain"
+                                            },
+                                            "link_prefix": {
+                                                "description": "Text put before the value to make the link.",
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "example": "https://example.com/items/"
+                                            },
+                                            "link_suffix": {
+                                                "description": "Text put after the value to make the link.",
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "example": ".html"
+                                            },
+                                            "template": {
+                                                "description": "Template (Mustache) used to present the value.",
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "example": "<b>{{name}}</b>"
                                             }
                                         },
                                         "type": "object"
@@ -9451,6 +10917,171 @@
                         "description": "OAuth client secret.",
                         "type": "string",
                         "example": "xxx"
+                    }
+                },
+                "type": "object"
+            },
+            "Options": {
+                "description": "Server settings for map clients. Read without a token, so everything in it is public.",
+                "required": [
+                    "base_layers",
+                    "map_attribution",
+                    "sub_domains_for_tiles",
+                    "open_id",
+                    "client_keys"
+                ],
+                "properties": {
+                    "base_layers": {
+                        "description": "The base layers configured on the server, in the order they are offered. Each has at least `id` and `name`; an entry may carry more (for example `db`, `host`, `abstract`) as it is configured.",
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        "example": [
+                            {
+                                "id": "osm",
+                                "name": "OSM"
+                            }
+                        ]
+                    },
+                    "map_attribution": {
+                        "description": "Attribution to show in the map. May contain HTML.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Powered by <a href=\"https://example.com\">Example</a>"
+                    },
+                    "sub_domains_for_tiles": {
+                        "description": "Sub-domains tiles may be fetched from in parallel, or null.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "a",
+                            "b",
+                            "c"
+                        ]
+                    },
+                    "open_id": {
+                        "description": "How a client signs users in with OpenID Connect, or null when it is not configured. Never holds a client secret.",
+                        "properties": {
+                            "client_id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "vidi"
+                            },
+                            "host": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "https://idp.example.com"
+                            },
+                            "auth_uri": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "https://idp.example.com/auth"
+                            },
+                            "token_uri": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "https://idp.example.com/token"
+                            },
+                            "logout_uri": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "https://idp.example.com/logout"
+                            },
+                            "metadata_uri": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "https://idp.example.com/.well-known/openid-configuration"
+                            },
+                            "scope": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "openid"
+                            },
+                            "redirect_uris": {
+                                "description": "Redirect URI per client application.",
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "example": {
+                                    "vidi": "https://vidi.example.com/openid.html"
+                                },
+                                "additionalProperties": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "type": [
+                            "object",
+                            "null"
+                        ]
+                    },
+                    "client_keys": {
+                        "description": "Third-party keys the browser itself sends to the provider. They are public by nature: restrict them at the provider (referrer, quota), not here.",
+                        "properties": {
+                            "bing": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "google": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "digital_globe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "here": {
+                                "properties": {
+                                    "app_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "app_code": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
@@ -9977,6 +11608,69 @@
                 },
                 "type": "object"
             },
+            "SchemaView": {
+                "description": "A view or a materialized view.",
+                "required": [
+                    "name",
+                    "definition"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "View name, without schema. Letters, digits and underscore, at most 63 characters, not starting with a digit.",
+                        "type": "string",
+                        "example": "my_view"
+                    },
+                    "definition": {
+                        "description": "The SELECT the view is made of. On read: as PostgreSQL stores it.",
+                        "type": "string",
+                        "example": "SELECT gid, name FROM my_schema.my_table"
+                    },
+                    "materialized": {
+                        "description": "Whether it is a materialized view. Set on create only; a materialized view is created without data.",
+                        "type": "boolean",
+                        "default": false,
+                        "example": false
+                    },
+                    "populated": {
+                        "description": "For a materialized view: whether it holds data. False until its first refresh has run. Null for a plain view.",
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "readOnly": true
+                    },
+                    "_links": {
+                        "properties": {
+                            "self": {
+                                "type": "string",
+                                "example": "/api/v4/schemas/my_schema/views/my_view"
+                            },
+                            "table": {
+                                "description": "The same relation in the Table API: columns, rename, drop.",
+                                "type": "string",
+                                "example": "/api/v4/schemas/my_schema/tables/my_view"
+                            }
+                        },
+                        "type": "object",
+                        "readOnly": true
+                    }
+                },
+                "type": "object"
+            },
+            "SchemaViewDefinition": {
+                "description": "A new definition for a plain view.",
+                "required": [
+                    "definition"
+                ],
+                "properties": {
+                    "definition": {
+                        "description": "The new SELECT. It must keep the existing columns (same names, types and order); new columns go at the end.",
+                        "type": "string",
+                        "example": "SELECT gid, name, 1 AS extra FROM my_schema.my_table"
+                    }
+                },
+                "type": "object"
+            },
             "SearchQuery": {
                 "description": "An OpenSearch query DSL body. Passed to OpenSearch _search unaltered, so any _search body is accepted; the common members are listed here.",
                 "properties": {
@@ -10174,6 +11868,156 @@
                         "title": "Dropped",
                         "type": "boolean",
                         "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "SearchJobRequest": {
+                "required": [
+                    "schema",
+                    "table"
+                ],
+                "properties": {
+                    "schema": {
+                        "description": "Schema of the relation.",
+                        "type": "string",
+                        "example": "my_schema"
+                    },
+                    "table": {
+                        "description": "Table or view to build the search index of. It must have a primary key (a view: a gid column).",
+                        "type": "string",
+                        "example": "my_table"
+                    }
+                },
+                "type": "object"
+            },
+            "SearchJob": {
+                "description": "One queued build of a search index. schema and table are the request fields; every other property is server-owned and only ever appears in a response.",
+                "properties": {
+                    "uuid": {
+                        "description": "Server-generated.",
+                        "type": "string",
+                        "readOnly": true,
+                        "example": "c4a3797e-ec6b-4dac-9474-ada9083620f3"
+                    },
+                    "schema": {
+                        "type": "string",
+                        "example": "my_schema"
+                    },
+                    "table": {
+                        "type": "string",
+                        "example": "my_table"
+                    },
+                    "index": {
+                        "description": "The index name clients search: <database>_<schema>_<table>.",
+                        "type": "string",
+                        "readOnly": true,
+                        "example": "mydb_my_schema_my_table"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "running",
+                            "succeeded",
+                            "failed",
+                            "cancelled"
+                        ],
+                        "readOnly": true
+                    },
+                    "stale": {
+                        "description": "Computed: running, but no heartbeat for 10 minutes, so the worker is gone.",
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "indexed": {
+                        "description": "Rows sent to the index so far; the total once the job has succeeded.",
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 1250000
+                    },
+                    "errors": {
+                        "description": "True if OpenSearch rejected some documents.",
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "errors_in": {
+                        "description": "The rejected documents, at most 100.",
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        },
+                        "readOnly": true
+                    },
+                    "error": {
+                        "description": "Why the job failed.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "readOnly": true
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "readOnly": true
+                    },
+                    "host": {
+                        "description": "The node that claimed the job.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "readOnly": true
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "started": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "finished": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "heartbeat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "cancel_requested": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "_links": {
+                        "properties": {
+                            "self": {
+                                "type": "string",
+                                "example": "/api/v4/search/jobs/c4a3797e-ec6b-4dac-9474-ada9083620f3"
+                            }
+                        },
+                        "type": "object",
+                        "readOnly": true
                     }
                 },
                 "type": "object"
@@ -10655,6 +12499,16 @@
                         "type": "string",
                         "default": "json",
                         "example": "csv"
+                    },
+                    "geo_format": {
+                        "title": "Geometry format",
+                        "description": "How geometry is written in the csv and excel formats: `wkt` or `geojson`. Left out, those formats come without the geometry columns. The other formats always carry geometry as GeoJSON.",
+                        "type": "string",
+                        "enum": [
+                            "wkt",
+                            "geojson"
+                        ],
+                        "example": "wkt"
                     },
                     "srs": {
                         "title": "Spatial reference system",
@@ -11520,32 +13374,132 @@
                 },
                 "type": "object"
             },
-            "View": {
-                "description": "A stored star view definition. Star views are SELECT-* views whose definitions are kept in the view store so they can be re-created in other schemas.",
+            "ViewRefresh": {
+                "description": "A refresh job for a materialized view.",
                 "properties": {
-                    "name": {
-                        "title": "Name",
-                        "description": "Name of the view.",
+                    "uuid": {
+                        "description": "Id of the job.",
                         "type": "string",
-                        "example": "my_view"
+                        "format": "uuid"
                     },
-                    "schemaname": {
-                        "title": "Schema name",
-                        "description": "Name of the schema the view belongs to.",
+                    "schema": {
+                        "description": "Schema of the materialized view.",
                         "type": "string",
                         "example": "my_schema"
                     },
-                    "definition": {
-                        "title": "Definition",
-                        "description": "The view's SQL definition, with the SELECT list rewritten as a star (*) projection.",
+                    "view": {
+                        "description": "Name of the materialized view, without schema.",
                         "type": "string",
-                        "example": "SELECT my_table.* FROM my_schema.my_table"
+                        "example": "my_materialized_view"
                     },
-                    "ismat": {
-                        "title": "Is materialized",
-                        "description": "Whether the view is a materialized view.",
+                    "concurrently": {
+                        "description": "Whether the view is refreshed concurrently (readers are not blocked).",
+                        "type": "boolean"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "running",
+                            "succeeded",
+                            "failed",
+                            "cancelled"
+                        ]
+                    },
+                    "stale": {
+                        "description": "A running job that has not been heard from for five minutes. It is failed after ten.",
+                        "type": "boolean"
+                    },
+                    "error": {
+                        "description": "Why a failed job failed: the message from PostgreSQL, \"worker stopped\", or \"stale: no heartbeat from <host>\".",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "username": {
+                        "description": "Who queued the job.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "host": {
+                        "description": "The node that runs or ran the job.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "started": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "finished": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "heartbeat": {
+                        "description": "When the run was last heard from.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "cancel_requested": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "_links": {
+                        "properties": {
+                            "self": {
+                                "type": "string",
+                                "example": "/api/v4/views/refreshes/0b8a3f0e-5a0c-4d5e-9d0b-2f1f6f0a7c11"
+                            },
+                            "view": {
+                                "type": "string",
+                                "example": "/api/v4/schemas/my_schema/views/my_materialized_view"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "ViewRefreshRequest": {
+                "description": "The materialized view to refresh.",
+                "required": [
+                    "schema",
+                    "view"
+                ],
+                "properties": {
+                    "schema": {
+                        "type": "string",
+                        "example": "my_schema"
+                    },
+                    "view": {
+                        "description": "Name of the materialized view, without schema.",
+                        "type": "string",
+                        "example": "my_materialized_view"
+                    },
+                    "concurrently": {
+                        "description": "Refresh without blocking readers (REFRESH MATERIALIZED VIEW CONCURRENTLY). PostgreSQL requires a unique index on the view and that it already holds data, so the first refresh cannot be concurrent; a job that asks for it fails with the reason.",
                         "type": "boolean",
-                        "example": false
+                        "default": false
                     }
                 },
                 "type": "object"
@@ -11898,6 +13852,10 @@
             "description": "Ogc"
         },
         {
+            "name": "Options",
+            "description": "Options"
+        },
+        {
             "name": "Ows",
             "description": "Ows"
         },
@@ -11916,6 +13874,10 @@
         {
             "name": "SchemaTileSettings",
             "description": "SchemaTileSettings"
+        },
+        {
+            "name": "View",
+            "description": "View"
         },
         {
             "name": "Search",
@@ -11940,10 +13902,6 @@
         {
             "name": "Users",
             "description": "Users"
-        },
-        {
-            "name": "View",
-            "description": "View"
         },
         {
             "name": "Wfs",

@@ -122,9 +122,9 @@ ws.subscribe({ id: 'sub2', schema: 'public', rel: 'users', op: 'INSERT' });
 
 ## Enabling table events (provisioning)
 
-To emit change events for a table, enable `emit_events` via the events endpoint. This is a provisioning operation.
+To emit change events for a table, set `enabled` via the events endpoint. This is a provisioning operation.
 
-Use MCP tool `postEvents` or HTTP:
+Use MCP tool `patchEvents` (`schema`, `table`, `enabled: true`; `enabled: false` removes the trigger) or HTTP:
 
 ```http
 PATCH https://api.gc2.io/api/v4/schemas/{schema}/tables/{table}/events
@@ -132,7 +132,7 @@ Content-Type: application/json
 Authorization: Bearer <token>
 
 {
-  "emit_events": true
+  "enabled": true
 }
 ```
 

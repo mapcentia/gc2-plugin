@@ -14,7 +14,7 @@ The Map API and the granular class/style/label sub-routes live on the GeoCloud2 
 ## Data model
 
 ```txt
-Map      per-SCHEMA view config (center, zoom, extent) — orthogonal to layers
+Map      per-SCHEMA view config (center, zoom, extent, extent_restrict, zoom_restrict) — orthogonal to layers
 Layer    one relation, key = schema.table.geometry_column, carries `properties` (def JSON)
  └─ classes[]      one rendering rule each: expression + scale range + sortid
      ├─ styles[]   one symbolizer each (MapServer STYLE parameters)
@@ -26,9 +26,15 @@ Classes, styles, and labels are converted server-side into a MapServer mapfile; 
 ## Map view config
 
 - `GET`/`PATCH /api/v4/map/schema/{schema}` — MCP tools `getMap` / `patchMap`.
-- Shape: `{ center: [lon, lat] | null, zoom: number | null, extent: [minx, miny, maxx, maxy] | null }`.
+- Shape: `{ center: [lon, lat] | null, zoom: number | null, extent: [minx, miny, maxx, maxy] | null, extent_restrict: [minx, miny, maxx, maxy] | null, zoom_restrict: number | null }`.
+- `extent_restrict` is the area a client keeps the map within (use it as the map's max bounds) and `zoom_restrict` the lowest zoom that goes with it; both `null` when unset. Same values as v1 `extentrestricts`/`zoomrestricts`. Newer backends only (local GeoCloud2 `master` as of 2026-12-03); an older one does not return the keys.
+- Without a token: `GET /api/v4/map/database/{database}/schema/{schema}` — MCP tool `getMapPublic`, SDK `provisioning.maps.getMapPublic(database, schema)` — returns the same shape, read only.
 - **CRS is EPSG:4326** (lon/lat). Older copies of the OpenAPI spec say EPSG:3857 — that is outdated; the API surface transforms to/from the 3857 storage at the boundary.
 - PATCH is partial: only provided keys are updated; explicit `null` clears a key. Returns `303 See Other` (see `gc2-provisioning` for redirect handling).
+
+### Server settings for a map client (`getOptions`)
+
+`GET /api/v4/options` — MCP tool `getOptions`, SDK `new ServerOptions(client).getOptions()` — returns, **without a token**, what a map client needs before anyone has signed in: `base_layers` (array, each at least `id` and `name`, in the order offered), `map_attribution` (may contain HTML), `sub_domains_for_tiles`, `open_id` (OpenID Connect sign-in: `client_id`, `host`, `auth_uri`, `token_uri`, `logout_uri`, `metadata_uri`, `scope`, `redirect_uris` — never a client secret) and `client_keys` (`bing`, `google`, `digital_globe`, `here`). It is server-wide, not per database, and replaces the script `/api/v1/baselayerjs` for v4 clients. Everything in it is public; a browser may reuse the answer for 5 minutes. A public map page typically starts with `getOptions` + `getMapPublic` + `getMetaDataPublic` (`gc2-privileges`). Newer backends only (local GeoCloud2 `master` as of 2026-12-03).
 
 ## Layer endpoints — two edit models
 

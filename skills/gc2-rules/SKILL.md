@@ -5,7 +5,7 @@ description: Global hard rules for any work involving GC2 (Geo Compute Cloud) Ba
 
 # GC2 BaaS Core Rules
 
-> Last updated: 2026-11-18
+> Last updated: 2026-12-04
 
 This skill only contains global hard rules. Task-specific guidance lives in the other `gc2-*` skills (see section 6).
 
@@ -67,6 +67,7 @@ Use the minimal matching skill(s) below for each task:
 - Vidi configurations (manage, publish, anonymous `.json` for Vidi): `gc2-configurations`
 - Feature CRUD as GeoJSON by primary key: `gc2-feature`
 - Table versioning, workflow roles, approval and the workflow log: `gc2-workflow`
+- Views, materialized views and refresh jobs: `gc2-views`
 - Scheduled/automated data imports (cron jobs, runs): `gc2-scheduler`
 - Parquet/FlatGeobuf snapshot exports and analytics reads: `gc2-snapshots`
 - Full-text search over a table/view (OpenSearch index, mapping, analyzers): `gc2-search`

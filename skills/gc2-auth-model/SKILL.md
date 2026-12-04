@@ -46,9 +46,26 @@ flow.signOut()       // clears tokens
 - No `Authorization` header. Returns the normal OAuth response (`access_token`, `refresh_token`, `token_type: bearer`, `expires_in`), refreshable with the standard refresh flow.
 - The token is issued for the database's **default user** (`default_user=true`, see `gc2-privileges`) and carries exactly that user's privileges — the same identity anonymous OGC/OWS requests get.
 - Prerequisites: a default user must exist on the database (otherwise 404 `NO_DEFAULT_USER_FOUND`) and an OAuth client must be registered (`postClient`); unknown client → 401 `invalid_grant`, wrong secret → 401 `invalid_client`.
-- Use it for read-only/public UIs and for token-only endpoints (Feature, SQL, GraphQL, RPC) that need a bearer even for public data. Never grant the default user write or admin privileges to make a guest app "work".
+- Use it for read-only/public UIs and for token-only endpoints (GraphQL, RPC, and the token routes of SQL/Feature/Search) that need a bearer even for public data. Where a token-less route exists (below), prefer it: no OAuth client or default user is needed. Never grant the default user write or admin privileges to make a guest app "work".
 - In browsers use a **public** client so no secret ships in the bundle; switch to `CodeFlow` once the user signs in.
 - Errors are thrown as plain `Error` with status and response body, like the other auth flows — not `CentiaApiError`. `GuestFlow` ships in `@mapcentia/gc2-sdk` 0.3.0+ (0.2.14+ under the old `@centia-io/sdk` name).
+
+### Token-less routes (no sign-in at all)
+
+Newer backends (local GeoCloud2 `master` as of 2026-12-03, not deployed; SDK 0.3.15+) answer some requests with **no token**. The database is in the path, the caller is anonymous — not the default user — and **a token sent along is not looked at**. What is allowed follows each layer's `authentication` level (`gc2-privileges`): `Write` = anyone reads, `None` = anyone reads and writes, `Read/write` = `403` `AUTHENTICATION_REQUIRED`.
+
+| Need | MCP tool / route | Skill |
+|---|---|---|
+| Server settings (base layers, OIDC sign-in, client keys) | `getOptions` — `/api/v4/options` | `gc2-map-styling` |
+| Map view of a schema | `getMapPublic` — `/api/v4/map/database/{database}/schema/{schema}` | `gc2-map-styling` |
+| Layer metadata | `getMetaDataPublic` — `/api/v4/meta/database/{database}/{query}` | `gc2-privileges` |
+| SQL (read only) | `postSqlNoToken` — `/api/v4/sql/database/{database}` | below |
+| Features by key (read; write on `None` layers) | `*FeaturePublic` — `/api/v4/features/database/{database}/...` | `gc2-feature` |
+| Full-text search | `searchPublic`, `searchPostPublic` — `/api/v4/search/database/{database}/...` | `gc2-search` |
+| One public key/value entry | `getKeyvaluePublic` — `/api/v4/keyvalue/database/{database}/{key}` | `gc2-keyvalue` |
+| Published Vidi configuration | `getPublicConfiguration` | `gc2-configurations` |
+
+`postSqlNoToken` runs the statements anonymously: relations with authentication `Write` can be read and **nothing can be written** (`403` otherwise); unknown database → `404` `DATABASE_NOT_FOUND`. It **no longer runs as the database's default user** — what the default user has been granted is not open here, and no default user is needed (older backends answered `404` `NO_DEFAULT_USER_FOUND` without one). For default-user privileges use the guest token.
 
 ## Server and CLI
 

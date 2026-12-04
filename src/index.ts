@@ -597,11 +597,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                 }],
             };
         }
+        // An empty answer with a Location header (201 Created, 303 See Other) carries
+        // its result there, e.g. the generated keys of new features.
+        const location = response.headers?.["location"];
+        const empty = response.data == null || response.data === "";
+        let text: string;
+        if (empty && location) {
+            text = JSON.stringify({status: response.status, location}, null, 2);
+        } else {
+            text = response.data != null ? JSON.stringify(response.data, null, 2) : response.statusText;
+        }
         return {
             content: [
                 {
                     type: "text" as const,
-                    text: response.data != null ? JSON.stringify(response.data, null, 2) : response.statusText,
+                    text,
                 },
             ],
         };

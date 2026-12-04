@@ -32,7 +32,7 @@ Schema and tables:
 
 Query and API:
 
-- `postSql`
+- `postSql`, `postSqlNoToken` (no token, anonymous, read only)
 - `postGraphQL`
 - `getRpc`, `postRpc`, `patchRpc`, `deleteRpc`
 - `postCall`, `postCallDry`, `getTypeScript`
@@ -48,6 +48,30 @@ Auth and access:
 Metadata:
 
 - `getMetaData`, `patchMetaData`, `getMetaDataPublic` (no token, anonymous view)
+
+Map client bootstrap (no token):
+
+- `getOptions` (server settings), `getMapPublic` (map view of a schema)
+
+Search:
+
+- `search`, `searchPost`, `buildSearchIndex`, `dropSearchIndex`, `getSearchSettings`, `putSearchSettings`
+- Queued index builds: `postSearchJob`, `getSearchJobs`, `getSearchJob`, `deleteSearchJob`
+- Token-less: `searchPublic`, `searchPostPublic`
+
+Key/value store:
+
+- `getKeyvalue` (`prefix` when listing), `postKeyvalue`, `patchKeyvalue`, `deleteKeyvalue`; token-less: `getKeyvaluePublic`
+
+Features (GeoJSON by primary key):
+
+- `getFeature`, `postFeature`, `patchFeature`, `deleteFeature`; token-less: `getFeaturePublic`, `postFeaturePublic`, `patchFeaturePublic`, `deleteFeaturePublic`
+
+Views and materialized views:
+
+- `getView`, `postView`, `patchView` (drop/rename with `deleteTable`/`patchTable`)
+- Refresh jobs: `postViewRefresh`, `getViewRefreshes`, `getViewRefresh`, `deleteViewRefresh`
+- `postViewBackup`, `postViewRestore`
 
 Versioning and workflow:
 

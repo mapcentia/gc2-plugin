@@ -60,6 +60,7 @@ On a table with workflow, a per-table workflow role (`author`, `reviewer`, `publ
 
 - `query` is optional: a relation, a schema, `tag:name` or a comma list; omitted = the whole database. `noRestriction` works as on `getMetaData`.
 - It is always the anonymous view: relations with authentication level `Read/write` are left out, **also when a token is sent**. Use `getMetaData` for the authenticated view.
+- Newer backends also return what a map client presents a layer by — `base_layer`, `not_queryable`, `skip_conflict`, `meta_url`, `legend_url` and the read-only `_children`, `_versioning`, `_qgis` (whether QGIS Server draws the layer; `wms_source` stays owner only) — and **no longer `elasticsearch`**. Both Meta routes return every name also when unset (`null`).
 - Nothing matching → `200` with `"relations": []` (an empty array, not an object). Unknown database → `404 DATABASE_NOT_FOUND`.
 - Local GeoCloud2 `master` as of 2026-11-27, not deployed; MCP tool in `@mapcentia/gc2-mcp-server` 1.2.14+.
 
