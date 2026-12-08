@@ -2,3 +2,6 @@ node_modules
 dist
 test-list-tools.js
 .env
+.ai/
+.idea/
+CLAUDE.md
