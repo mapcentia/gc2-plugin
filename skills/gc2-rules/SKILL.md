@@ -61,7 +61,7 @@ Use the minimal matching skill(s) below for each task:
 - Auth model by runtime context: `gc2-auth-model`
 - MCP/CLI session: not logged in, login flow, active connection (`gc2 whoami`): `gc2-login`
 - PostgreSQL types and output formats: `gc2-types-formats`
-- Map view config and layer styling (classes/styles/labels): `gc2-map-styling`
+- Map view config and layer styling (classes/styles/labels), layer legends (`getLegend`) and built-in symbols (`getSymbol`): `gc2-map-styling`
 - Sub-user privileges and rights inheritance: `gc2-privileges`
 - Key/value store (app state, flags, preferences): `gc2-keyvalue`
 - Vidi configurations (manage, publish, anonymous `.json` for Vidi): `gc2-configurations`
