@@ -84,6 +84,7 @@ A layer is drawn **either** by MapServer with its classes, styles and labels, **
 - Quoting in class expressions depends on the column type:
   - **String columns:** quote *both* sides, including the `[column]` reference: `'[Status]'='Forslag'` (`'string'='string'`).
   - **Numeric columns:** no quotes on either side: `[tal]=1` (`1=1`).
+  - **Boolean columns:** compare as a string with the words `true` / `false`: `"[blueflag]"="true"`. MapServer gets the value as the text `true`/`false`, not PostgreSQL's `t`/`f`, so `"[blueflag]"="t"` matches nothing.
 
 ## Enum quick reference
 
@@ -137,6 +138,7 @@ On GeoCloud2 local `master` (commits `fef28f9e`, `21d0c44b`), **not deployed** a
 | Stripping unrecognized keys before writing back | Legacy flat keys must round-trip unchanged |
 | Setting `theme_column`/`label_column` alongside class expressions or label `text` | The two mechanisms must not be combined — leave both properties empty and use expressions/`text` |
 | String expression written `[Status]='Forslag'` | Quote the column reference too for string columns: `'[Status]'='Forslag'`; numeric columns stay unquoted: `[tal]=1` |
+| Boolean expression written `"[blueflag]"="t"` (or unquoted `[blueflag]=true`) | Booleans arrive as the strings `true`/`false`: `"[blueflag]"="true"` |
 
 ## WMS preview
 
