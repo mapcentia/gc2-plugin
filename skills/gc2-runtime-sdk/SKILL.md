@@ -34,6 +34,14 @@ Prefer exports:
 - `createSqlBuilder`
 - `CodeFlow`, `PasswordFlow`, `GuestFlow`, `SignUp` (by runtime context, see `gc2-auth-model`)
 
+### Common mistakes
+
+**404 on `<the app's own address>/api/v4/sql` right after the first login** (for example `POST http://localhost:5173/api/v4/sql → 404`, `CentiaApiError: Unexpected status 404`). It goes away after a page reload.
+
+- Cause: in `@mapcentia/gc2-sdk` 0.3.17 and earlier, a client created without arguments (`new Sql()`, `new Rpc()`, `new Gql()`, `createApi()`, ...) reads the host once in its constructor. The host is only stored when a login completes, so a client created at module level before the first login keeps an empty host and sends relative requests to the app's own origin.
+- Fixed in 0.3.18: the host is looked up on every call, so module-level clients work. A call made before any login throws `HostNotSetError` instead of sending the request.
+- On 0.3.17 and earlier: upgrade, or create the client at call time (`new Sql().exec(...)`), or pass an explicit client: `new Sql(createCentiaClient({ baseUrl, auth }))`.
+
 ## GraphQL notes
 
 Auto-generated naming conventions by table:
