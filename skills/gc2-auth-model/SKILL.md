@@ -106,7 +106,7 @@ When the GC2 server is configured with an external OpenID provider (e.g. Keycloa
 | `401 invalid_client` | Unknown GC2 client, or its secret is missing or wrong |
 | `502 temporarily_unavailable` | The OpenID provider cannot be reached |
 
-- Availability: GeoCloud2 branch `feat/openid-login-v4` as of 2026-12-10 — **not merged, not deployed**. Older servers answer `401 unsupported_grant_type`. The `postOauth` tool has the fields from `@mapcentia/gc2-mcp-server` 1.2.22+. No SDK flow class for it is known here; until one exists, this one call is an OpenAPI-defined HTTP call (`gc2-openapi-docs`).
+- Availability: GeoCloud2 branch `feat/openid-login-v4` as of 2026-12-10 — **not merged, not deployed**. Older servers answer `401 unsupported_grant_type`. The `postOauth` tool has the fields from `@mapcentia/gc2-mcp-server` 1.2.23+. No SDK flow class for it is known here; until one exists, this one call is an OpenAPI-defined HTTP call (`gc2-openapi-docs`).
 - The provider token is a credential: never log it or put it in a URL. In a browser use a **public** GC2 client.
 
 ## Server and CLI

@@ -52,7 +52,7 @@ On the metadata resource (`getMetaData` / `patchMetaData`, and the token-less `g
 
 - GET returns one of the same forms; PATCH accepts all of them. Any other string, a number or a boolean → `400 INPUT_VALIDATION_ERROR`.
 - The four forms are on GeoCloud2 local `master` as of 2026-12-10, not deployed. **Older servers** (production until then) accept only an object on PATCH — a list, `"*"` and `null` answer `400` — and return `null` for a stored `"*"`. Send the field only when it is to be changed; do not round-trip it.
-- The `patchMetaData` tool offers the four forms from `@mapcentia/gc2-mcp-server` 1.2.22+.
+- The `patchMetaData` tool offers the four forms from `@mapcentia/gc2-mcp-server` 1.2.23+.
 
 ## PATCH returns 303 See Other
 
