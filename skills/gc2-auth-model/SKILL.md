@@ -1,6 +1,6 @@
 ---
 name: gc2-auth-model
-description: Authentication policy for GC2 BaaS across browser, backend, CLI, and provisioning contexts, including required SDK flows and environment variable usage.
+description: Authentication policy for GC2 BaaS across browser, backend, CLI, and provisioning contexts, including required SDK flows and environment variable usage. Also the token-exchange grant (RFC 8693) on postOauth: swapping a token from the server's external OpenID provider (e.g. Keycloak) for GC2 tokens — subject_token, subject_token_type, the database/superuser claims, and its invalid_grant / unsupported_grant_type / temporarily_unavailable errors.
 ---
 
 # Auth Model Policy
@@ -67,6 +67,48 @@ Newer backends (local GeoCloud2 `master` as of 2026-12-03, not deployed; SDK 0.3
 
 `postSqlNoToken` runs the statements anonymously and follows each relation's authentication level, like the token-less Features route and anonymous WFS-T: `None` can be **read and written** (`INSERT`/`UPDATE`/`DELETE` answer `200`), `Write` can be read only, `Read/write` neither. A refusal is `403` with message `Forbidden` and no `errorCode`; unknown database → `404` `DATABASE_NOT_FOUND`. **It is not a read-only route**: a layer set to `None` is open to anonymous SQL writes from anyone who knows the database name, so only use `None` where that is intended and keep everything else on `Write` or `Read/write`. It **no longer runs as the database's default user** — what the default user has been granted is not open here, and no default user is needed (older backends answered `404` `NO_DEFAULT_USER_FOUND` without one). For default-user privileges use the guest token.
 
+## Token exchange: signed in at an external OpenID provider
+
+When the GC2 server is configured with an external OpenID provider (e.g. Keycloak) and the app **already holds a token from that provider**, exchange it for GC2 tokens — no browser round trip, no password, no GC2 session. `POST /api/v4/oauth` (MCP tool `postOauth`), RFC 8693:
+
+```json
+{
+  "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+  "subject_token": "<JWT from the provider>",
+  "subject_token_type": "urn:ietf:params:oauth:token-type:id_token",
+  "client_id": "<GC2 OAuth client>",
+  "database": "mydb"
+}
+```
+
+- `subject_token_type` is `urn:ietf:params:oauth:token-type:id_token` or `...:access_token`. `client_id` is a **GC2** OAuth client (`postClient`) in the database; add `client_secret` when that client is confidential.
+- The response is the normal OAuth response plus `issued_token_type: "urn:ietf:params:oauth:token-type:access_token"`. The refresh token works with the standard refresh grant and keeps `email` and `properties`.
+- What the provider token must carry:
+
+| Claim | Use |
+|---|---|
+| `database` | Comma list of databases the user may sign in to, or `*` for any. Without it nothing is allowed |
+| `superuser` | Comma list of databases (or `*`) the user may sign in to **as owner** |
+| `preferred_username` | Required. The sub-user's name is derived from it |
+| `email` | Needed to create the sub-user at the first login; also used to find the user again |
+| `gc2_properties` | Object stored on the user and put in the token as `properties`; replaced when the claim changes, left alone when it is absent |
+
+- `database` in the body may be left out only when the `database` claim names exactly one database (with `*` or several it must be sent).
+- **Sub-user by default.** The sub-user is created at the first exchange and found again afterwards. `"superuser": true` signs in as the database owner instead and is refused unless the `superuser` claim covers the database — never send it to make a call "work".
+- The server accepts tokens issued to its own provider client(s) and to the provider clients it lists as trusted; a token of any other provider client is refused. Which sub-user privileges and groups follow from the claims is server configuration, not part of the request.
+- Errors use the OAuth shape `{"error", "error_description"}`:
+
+| Status / `error` | Cause |
+|---|---|
+| `400 unsupported_grant_type` | No OpenID provider is configured on the server |
+| `400 invalid_request` | `subject_token`, a supported `subject_token_type` or `client_id` is missing; `database` is missing and the claim does not name exactly one; the database name is not valid |
+| `400 invalid_grant` | The provider token is expired, wrongly signed or from a client the server does not trust; the claims do not allow the database, or not as owner; no `email` to create the user |
+| `401 invalid_client` | Unknown GC2 client, or its secret is missing or wrong |
+| `502 temporarily_unavailable` | The OpenID provider cannot be reached |
+
+- Availability: GeoCloud2 branch `feat/openid-login-v4` as of 2026-12-10 — **not merged, not deployed**. Older servers answer `401 unsupported_grant_type`. The `postOauth` tool has the fields from `@mapcentia/gc2-mcp-server` 1.2.22+. No SDK flow class for it is known here; until one exists, this one call is an OpenAPI-defined HTTP call (`gc2-openapi-docs`).
+- The provider token is a credential: never log it or put it in a URL. In a browser use a **public** GC2 client.
+
 ## Server and CLI
 
 Allowed methods:
@@ -100,6 +142,7 @@ Forbidden:
 - Browser app: `CodeFlow`
 - Browser signup: `SignUp`
 - Browser/public access before sign-in: `GuestFlow`
+- Already signed in at the server's external OpenID provider: token exchange on `postOauth`
 - Backend app: `PasswordFlow`
 - Provisioning: `PasswordFlow` or access token
 - CLI: `PasswordFlow`
