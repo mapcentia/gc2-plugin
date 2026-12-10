@@ -3760,6 +3760,12 @@
                     },
                     "400": {
                         "description": "Bad request"
+                    },
+                    "401": {
+                        "description": "Invalid client"
+                    },
+                    "502": {
+                        "description": "Token-exchange grant: the OpenID provider is not reachable"
                     }
                 }
             }
@@ -10426,13 +10432,27 @@
                                                 "type": "integer"
                                             },
                                             "properties": {
-                                                "description": "Free-form key/value or array metadata.",
+                                                "description": "Values a client offers when the column is edited or filtered: `\"*\"` for all distinct values of the column, an array of values, an object of label => value, or a lookup in another relation (`{\"_rel\": \"schema.table\", \"_value\": \"column\", \"_text\": \"column\"}`). Null when not set; send null to clear.",
+                                                "example": [
+                                                    "a",
+                                                    "b"
+                                                ],
                                                 "oneOf": [
                                                     {
                                                         "type": "object"
                                                     },
                                                     {
-                                                        "type": "array"
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
+                                                    {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "*"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "null"
                                                     }
                                                 ]
                                             },
@@ -10733,7 +10753,8 @@
                             "password",
                             "authorization_code",
                             "refresh_token",
-                            "device_code"
+                            "device_code",
+                            "urn:ietf:params:oauth:grant-type:token-exchange"
                         ],
                         "example": "password"
                     },
@@ -10751,7 +10772,7 @@
                     },
                     "database": {
                         "title": "Database",
-                        "description": "Database name the user belongs to.",
+                        "description": "Database name the user belongs to. With token-exchange it may be left out when the provider token's database claim names exactly one database.",
                         "type": "string",
                         "example": "mydb"
                     },
@@ -10784,6 +10805,28 @@
                         "description": "PKCE code verifier.",
                         "type": "string",
                         "example": "xxx"
+                    },
+                    "subject_token": {
+                        "title": "Subject token",
+                        "description": "Token-exchange grant (RFC 8693): an ID or access token (JWT) issued by the configured OpenID provider.",
+                        "type": "string",
+                        "example": "eyJhbGciOiJSUzI1NiIs..."
+                    },
+                    "subject_token_type": {
+                        "title": "Subject token type",
+                        "description": "Token-exchange grant: the type of subject_token.",
+                        "type": "string",
+                        "enum": [
+                            "urn:ietf:params:oauth:token-type:id_token",
+                            "urn:ietf:params:oauth:token-type:access_token"
+                        ],
+                        "example": "urn:ietf:params:oauth:token-type:id_token"
+                    },
+                    "superuser": {
+                        "title": "Sign in as owner",
+                        "description": "Token-exchange grant: sign in as the database owner. Allowed only when the provider token's superuser claim covers the database. Default false.",
+                        "type": "boolean",
+                        "example": false
                     }
                 },
                 "type": "object"
@@ -10830,6 +10873,15 @@
                         "description": "Granted scope.",
                         "type": "string",
                         "example": "sql"
+                    },
+                    "issued_token_type": {
+                        "title": "Issued token type",
+                        "description": "Token-exchange grant only: the type of access_token.",
+                        "type": "string",
+                        "enum": [
+                            "urn:ietf:params:oauth:token-type:access_token"
+                        ],
+                        "example": "urn:ietf:params:oauth:token-type:access_token"
                     }
                 },
                 "type": "object"

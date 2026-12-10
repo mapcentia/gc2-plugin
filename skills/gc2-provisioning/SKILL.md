@@ -34,6 +34,26 @@ Provisioning is not runtime logic.
 
 `getSchema` with `namesOnly=true` returns just names + `_table_count` (tables + views) and is much faster than the full listing — use it to enumerate schemas, then fetch a single schema's tables only when needed. Likewise `getTable` with `namesOnly=true` lists a schema's tables as name + the read-only catalog facts (`_type`, `_events`, `_column_count`) in one catalog query — then `getTable` on one table for its full definition. The `_`-prefixed fields are read-only (server-computed) and always present, also without `namesOnly`; never send them in write bodies.
 
+## Column value lists in metadata (`fields.<column>.properties`)
+
+On the metadata resource (`getMetaData` / `patchMetaData`, and the token-less `getMetaDataPublic`), each column under `relations["schema.table"].fields` has its own `properties`: the values a client offers when the column is edited or filtered. It is **not** the relation's free-form `properties`.
+
+| Form | Meaning |
+|---|---|
+| `null` | Not set. Send `null` to clear |
+| `"*"` | All distinct values of the column |
+| `["a", "b"]` | A fixed list of values |
+| `{"Label": "value"}` | Label => value |
+| `{"_rel": "schema.table", "_value": "column", "_text": "column"}` | Lookup in another relation |
+
+```json
+{"relations": {"my_schema.poi": {"fields": {"category": {"properties": ["cafe", "shop"]}}}}}
+```
+
+- GET returns one of the same forms; PATCH accepts all of them. Any other string, a number or a boolean → `400 INPUT_VALIDATION_ERROR`.
+- **Older servers** (production until the change is deployed; GeoCloud2 local `master` as of 2026-12-10) accept only an object on PATCH — a list, `"*"` and `null` answer `400` — and return `null` for a stored `"*"`. Send the field only when it is to be changed; do not round-trip it.
+- The `patchMetaData` tool offers the four forms from `@mapcentia/gc2-mcp-server` 1.2.22+.
+
 ## PATCH returns 303 See Other
 
 All provisioning PATCH endpoints return `303 See Other` with a `Location` header pointing to the updated resource. HTTP clients that automatically follow redirects will receive an unexpected `200 OK` from the subsequent GET instead of the expected `303`.
