@@ -54,6 +54,16 @@ On the metadata resource (`getMetaData` / `patchMetaData`, and the token-less `g
 - The four forms are on GeoCloud2 local `master` as of 2026-12-10, not deployed. **Older servers** (production until then) accept only an object on PATCH — a list, `"*"` and `null` answer `400` — and return `null` for a stored `"*"`. Send the field only when it is to be changed; do not round-trip it.
 - The `patchMetaData` tool offers the four forms from `@mapcentia/gc2-mcp-server` 1.2.24+.
 
+## Relation title, abstract, group and tags in metadata
+
+`patchMetaData` sets `title`, `abstract`, `group` and `tags` on a relation (`relations["schema.table"]`).
+
+- **Reuse before inventing:** `getMetaValues` (`GET /api/v4/meta-values`, token required) returns `{ "groups": [...], "tags": [...] }` — the groups and tags in use across every schema of the database, each value once, sorted, no empty values. Call it before setting `group` or `tags` and reuse an existing spelling: groups are stored as written, so `Roads` and `roads` are two groups. A tag may contain a comma.
+- The lists include names from schemas the caller has no privileges in; treat them as suggestions, not as a list of what the caller can read.
+- **Clearing:** send `null` for `title`, `abstract` or `group` (takes the relation out of its group), and `null` or `[]` for `tags`. `sort_id` has no empty value, `properties` is merged key by key, and `elasticsearch` is cleared with `{}` (`gc2-search`).
+- Both are on GeoCloud2 local `master` as of 2026-12-14, not deployed. **Older servers** have no `/api/v4/meta-values` and silently ignore a `null` for these four fields — the old value stays, so read back with `getMetaData` after clearing.
+- The `getMetaValues` tool and the nullable fields on `patchMetaData` are in `@mapcentia/gc2-mcp-server` 1.2.25+.
+
 ## PATCH returns 303 See Other
 
 All provisioning PATCH endpoints return `303 See Other` with a `Location` header pointing to the updated resource. HTTP clients that automatically follow redirects will receive an unexpected `200 OK` from the subsequent GET instead of the expected `303`.

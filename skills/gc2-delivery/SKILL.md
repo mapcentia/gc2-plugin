@@ -48,6 +48,7 @@ Auth and access:
 Metadata:
 
 - `getMetaData`, `patchMetaData`, `getMetaDataPublic` (no token, anonymous view)
+- `getMetaValues` (groups and tags in use)
 
 Map client bootstrap (no token):
 
