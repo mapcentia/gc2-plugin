@@ -3574,6 +3574,36 @@
                 }
             }
         },
+        "/api/v4/meta-values": {
+            "get": {
+                "tags": [
+                    "Metadata"
+                ],
+                "summary": "Get the groups and tags in use",
+                "description": "Get the groups and tags in use on the relations of the database, across every schema. Use them as suggestions when setting `group` or `tags` with the Metadata API. Names from schemas the caller has no privileges in are included.",
+                "operationId": "getMetaValues",
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MetaValues"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid token"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/v4/methods/{method}": {
             "get": {
                 "tags": [
@@ -4416,7 +4446,7 @@
                     "Options"
                 ],
                 "summary": "Get server settings for map clients",
-                "description": "Get the server settings a map client needs before anyone has signed in: base layers, attribution, tile sub-domains, OpenID Connect sign-in and the third-party keys the browser uses. No token is needed. A browser may reuse the answer for 5 minutes (`Cache-Control: private, max-age=300`). Replaces the script `/api/v1/baselayerjs`.",
+                "description": "Get the server settings a map client needs before anyone has signed in: base layers, attribution, tile sub-domains, OpenID Connect sign-in, the third-party keys the browser uses and the public address of the server. No token is needed. A browser may reuse the answer for 5 minutes (`Cache-Control: private, max-age=300`). Replaces the script `/api/v1/baselayerjs`.",
                 "operationId": "getOptions",
                 "responses": {
                     "200": {
@@ -10265,24 +10295,36 @@
                         "additionalProperties": {
                             "properties": {
                                 "title": {
-                                    "description": "Human-readable relation title.",
-                                    "type": "string"
+                                    "description": "Human-readable relation title. Patch `null` to clear it.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "abstract": {
-                                    "description": "Description or summary of the relation.",
-                                    "type": "string"
+                                    "description": "Description or summary of the relation. Patch `null` to clear it.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "group": {
-                                    "description": "Logical grouping (e.g. for UI categorization).",
-                                    "type": "string"
+                                    "description": "Logical grouping (e.g. for UI categorization). Patch `null` to take the relation out of its group. The groups in use are listed by `GET /api/v4/meta-values`.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "sort_id": {
                                     "description": "Sorting weight for presentation.",
                                     "type": "integer"
                                 },
                                 "tags": {
-                                    "description": "Arbitrary classification tags.",
-                                    "type": "array",
+                                    "description": "Arbitrary classification tags. Patch `null` or `[]` to remove them all. The tags in use are listed by `GET /api/v4/meta-values`.",
+                                    "type": [
+                                        "array",
+                                        "null"
+                                    ],
                                     "items": {
                                         "type": "string"
                                     }
@@ -10687,6 +10729,38 @@
                 },
                 "type": "object"
             },
+            "MetaValues": {
+                "description": "The groups and tags in use on the relations of the database, across every schema. Each list holds a value once, is sorted, and has no empty values.",
+                "required": [
+                    "groups",
+                    "tags"
+                ],
+                "properties": {
+                    "groups": {
+                        "description": "The groups in use, as they are stored: `Roads` and `roads` are two groups.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "Nature",
+                            "Roads"
+                        ]
+                    },
+                    "tags": {
+                        "description": "The tags in use. A tag may contain a comma.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "plan",
+                            "water, sewage"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "Method": {
                 "description": "Define reusable JSON-RPC methods that wrap SQL statements plus optional type hints and output formats.",
                 "required": [
@@ -10981,7 +11055,8 @@
                     "map_attribution",
                     "sub_domains_for_tiles",
                     "open_id",
-                    "client_keys"
+                    "client_keys",
+                    "host"
                 ],
                 "properties": {
                     "base_layers": {
@@ -11135,6 +11210,14 @@
                             }
                         },
                         "type": "object"
+                    },
+                    "host": {
+                        "description": "The address browsers reach this server on: scheme, host name and port, without a trailing slash. It is the `host` setting of the server, never taken from the request, so a client that calls the server on an internal address still gets the public one. Null when the server has no `host` set; the client then uses the address it already has.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "https://gc2.example.com"
                     }
                 },
                 "type": "object"
