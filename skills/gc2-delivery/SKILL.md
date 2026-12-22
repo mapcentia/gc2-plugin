@@ -37,6 +37,11 @@ Query and API:
 - `getRpc`, `postRpc`, `patchRpc`, `deleteRpc`
 - `postCall`, `postCallDry`, `getTypeScript`
 
+Functions:
+
+- `getFunctions`, `postFunctions`, `patchFunctions`, `deleteFunctions`, `getFunctionTypeScript`
+- `invokeFunction` (`async` queues the run), `getInvocations` (all functions, newest first; filter with `function`, `status`, `limit`; summaries without payloads), `getInvocation` (one run with `request`, `response` and `logs`)
+
 Auth and access:
 
 - `postOauth`, `postDevice`, `postGuest`
