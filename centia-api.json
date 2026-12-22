@@ -1848,13 +1848,80 @@
                 }
             }
         },
+        "/api/v4/functions/invocations": {
+            "get": {
+                "tags": [
+                    "Functions"
+                ],
+                "summary": "List recent invocations across every function of the database, newest first.\nReached through get_index(), because the route reads \"invocations\" as {name}.",
+                "description": "List recent invocations across all functions, newest first; filter with function, status and limit. Each item is a summary: invocation (uuid), function (name), status (pending|running|succeeded|failed), type (sync|async), trigger (manual|schedule|event: an API call, the cron schedule or a database event), username, error, duration_ms, created, finished. Use getInvocation for the request, response and logs of one invocation.",
+                "operationId": "getInvocations",
+                "parameters": [
+                    {
+                        "name": "function",
+                        "in": "query",
+                        "description": "Only invocations of this function.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "resizeImage"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Only invocations with this status.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "running",
+                                "succeeded",
+                                "failed"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Maximum number of invocations to return.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 100,
+                            "maximum": 1000,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/FunctionInvocationSummary"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    }
+                }
+            }
+        },
         "/api/v4/functions/{name}/invocations/{id}": {
             "get": {
                 "tags": [
                     "Functions"
                 ],
-                "summary": "Get the status/result of one invocation, or list recent invocations for a\nfunction when no id is given.",
-                "description": "Get an invocation record, or list recent invocations.",
+                "summary": "Get one invocation with its request, response and logs, or list the recent\ninvocations of a function (as summaries) when no id is given.",
+                "description": "Get one invocation record: the summary fields of getInvocations plus request, response and logs. Without an id the function's recent invocations are listed as summaries, newest first; getInvocations with function=<name> is the preferred way to list.",
                 "operationId": "getInvocation",
                 "parameters": [
                     {
@@ -1875,14 +1942,58 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "List only: invocations with this status.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "running",
+                                "succeeded",
+                                "failed"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "List only: maximum number of invocations to return.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 100,
+                            "maximum": 1000,
+                            "minimum": 1
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "Ok",
                         "content": {
-                            "application/json": {}
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/FunctionInvocation"
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/FunctionInvocationSummary"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
                         }
+                    },
+                    "400": {
+                        "description": "Bad request"
                     },
                     "404": {
                         "description": "Not found"
@@ -3320,7 +3431,7 @@
                         "description": "HTTP Basic authentication required"
                     },
                     "403": {
-                        "description": "Not authorized for the requested tileset"
+                        "description": "Not authorized for the requested tileset, or a geofence deny/limit rule applies to an anonymous caller or sub-user (GEOFENCE_RULES_APPLY): tiles cannot honour a rule"
                     }
                 }
             }
@@ -9512,6 +9623,116 @@
                     }
                 },
                 "type": "object"
+            },
+            "FunctionInvocationSummary": {
+                "description": "One run of a function, without its payloads.",
+                "required": [
+                    "invocation",
+                    "function",
+                    "status",
+                    "type",
+                    "trigger",
+                    "created"
+                ],
+                "properties": {
+                    "invocation": {
+                        "description": "Invocation id.",
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "function": {
+                        "description": "Name of the function that ran.",
+                        "type": "string",
+                        "example": "resizeImage"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "running",
+                            "succeeded",
+                            "failed"
+                        ]
+                    },
+                    "type": {
+                        "description": "Whether the caller waited for the result (sync) or the run was queued (async).",
+                        "type": "string",
+                        "enum": [
+                            "sync",
+                            "async"
+                        ]
+                    },
+                    "trigger": {
+                        "description": "How the run was started: an API call (manual), the function's cron schedule, or a database event.",
+                        "type": "string",
+                        "enum": [
+                            "manual",
+                            "schedule",
+                            "event"
+                        ]
+                    },
+                    "username": {
+                        "description": "The user the function ran as.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "error": {
+                        "description": "Error message of a failed run.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "duration_ms": {
+                        "description": "Run time in milliseconds.",
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "created": {
+                        "description": "When the invocation was created.",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "finished": {
+                        "description": "When the run ended.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "FunctionInvocation": {
+                "description": "One run of a function, with its payloads.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/FunctionInvocationSummary"
+                    },
+                    {
+                        "properties": {
+                            "request": {
+                                "description": "The event the function was invoked with. Any JSON value, or null."
+                            },
+                            "response": {
+                                "description": "What the function returned. Any JSON value, or null."
+                            },
+                            "logs": {
+                                "description": "Captured log output.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
             },
             "Rule": {
                 "description": "Access-control rules applied to incoming SQL before execution (allow, deny, or limit via WHERE clause).",
